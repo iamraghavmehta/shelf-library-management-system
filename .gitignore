@@ -1,0 +1,7 @@
+*.exe
+*.o
+*.obj
+data/library.dat
+data/circulation.log
+.vscode/
+.DS_Store

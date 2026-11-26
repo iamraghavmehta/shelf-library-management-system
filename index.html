@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shelf | Library Management Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container nav-bar">
+      <div class="logo">
+        <span class="logo-icon">&#128218;</span>
+        <span class="logo-text">SHELF</span>
+      </div>
+      <div class="header-links">
+        <a href="https://github.com/iamraghavmehta/shelf-library-management-system" class="btn btn-outline" target="_blank" rel="noreferrer">GitHub Repository</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="badge">C Structures & File Persistence &bull; Interactive Web Mirror</div>
+      <h1>Library Catalog & Circulation System</h1>
+      <p class="subtitle">A full-featured library record system implementing structured data serialization, inventory control, and transaction tracking.</p>
+    </div>
+  </section>
+
+  <main class="container main-content">
+    <!-- Controls and Search -->
+    <div class="toolbar card">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search catalog by title, author, or book ID..." />
+      </div>
+      <div class="toolbar-actions">
+        <button id="addBookBtn" class="btn btn-primary">+ Register New Book</button>
+        <button id="resetDataBtn" class="btn btn-sm btn-outline">Reset Default Data</button>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-num" id="totalTitles">0</span>
+        <span class="stat-label">Total Titles</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="totalCopies">0</span>
+        <span class="stat-label">Total Inventory</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="availableCopies">0</span>
+        <span class="stat-label">Available on Shelf</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="issuedCopies">0</span>
+        <span class="stat-label">Currently Issued</span>
+      </div>
+    </div>
+
+    <!-- Catalog Table -->
+    <div class="card catalog-card">
+      <div class="card-header">
+        <h2>Live Catalog Records</h2>
+        <span class="status-indicator">Synchronized with LocalStorage</span>
+      </div>
+      <div class="table-responsive">
+        <table class="catalog-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Book Title</th>
+              <th>Author</th>
+              <th>Category</th>
+              <th>Total</th>
+              <th>Available</th>
+              <th>Rack Location</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="catalogBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="card log-card">
+      <h2>Recent Circulation Activity</h2>
+      <ul id="activityList" class="activity-log">
+        <li class="log-item">System initialized with default library catalog.</li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- Add Book Modal -->
+  <div id="addModal" class="modal">
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h3>Register New Book</h3>
+        <button class="close-btn" id="closeAddModal">&times;</button>
+      </div>
+      <form id="addBookForm">
+        <div class="form-group">
+          <label for="bookId">Book ID (Unique Integer)</label>
+          <input type="number" id="bookId" required min="1" placeholder="e.g. 106" />
+        </div>
+        <div class="form-group">
+          <label for="bookTitle">Title</label>
+          <input type="text" id="bookTitle" required placeholder="e.g. Distributed Systems Principles" />
+        </div>
+        <div class="form-group">
+          <label for="bookAuthor">Author</label>
+          <input type="text" id="bookAuthor" required placeholder="e.g. Andrew S. Tanenbaum" />
+        </div>
+        <div class="form-group">
+          <label for="bookCategory">Category</label>
+          <input type="text" id="bookCategory" required placeholder="e.g. Systems Architecture" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bookCopies">Total Copies</label>
+            <input type="number" id="bookCopies" required min="1" value="3" />
+          </div>
+          <div class="form-group">
+            <label for="bookRack">Shelf Location</label>
+            <input type="text" id="bookRack" required placeholder="e.g. CS-C3" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Add Book to Catalog</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Issue Modal -->
+  <div id="issueModal" class="modal">
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h3>Issue Book</h3>
+        <button class="close-btn" id="closeIssueModal">&times;</button>
+      </div>
+      <form id="issueForm">
+        <input type="hidden" id="issueBookId" />
+        <p id="issueBookTitleText" class="modal-subtitle"></p>
+        <div class="form-group">
+          <label for="borrowerId">Borrower Student / Member ID</label>
+          <input type="text" id="borrowerId" required placeholder="e.g. STU-2026-904" />
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Confirm Book Checkout</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Part of Raghav Mehta's Engineering Portfolio &bull; Standard C & Web Engineering</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
